@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>3 Link-in-Bio Templates — Preview & Export</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#06b6d4}
+    body{font-family:Inter,system-ui,Segoe UI,Arial;margin:0;background:linear-gradient(180deg,#071326 0%,#081225 100%);color:#fff;min-height:100vh;display:flex;gap:24px}
+    .sidebar{width:360px;padding:24px;background:rgba(255,255,255,0.03);backdrop-filter:blur(6px)}
+    h1{font-size:20px;margin:0 0 12px}
+    label{display:block;font-size:12px;color:var(--muted);margin-top:12px}
+    input[type=text],textarea,select{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff;margin-top:6px}
+    textarea{min-height:60px}
+    .btn{display:inline-block;padding:10px 12px;border-radius:10px;background:var(--accent);color:#042;cursor:pointer;border:none;margin-top:12px}
+    .small{font-size:13px;color:var(--muted);margin-top:8px}
+    .preview{flex:1;padding:24px;display:flex;flex-direction:column;gap:12px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    /* templates */
+    .frame{width:360px;border-radius:20px;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,0.025),rgba(255,255,255,0.01));box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+    .avatar{width:100px;height:100px;border-radius:999px;object-fit:cover;border:3px solid rgba(255,255,255,0.06);display:block;margin:0 auto}
+    .name{font-weight:700;text-align:center;margin-top:12px}
+    .bio{text-align:center;color:var(--muted);font-size:14px;margin-top:6px}
+    .links{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+    .linkbtn{display:block;padding:10px 12px;border-radius:12px;text-align:center;text-decoration:none;color:#042;background:#fff;font-weight:600}
+
+    /* Template 2 - card */
+    .card-wrap{display:flex;flex-direction:column;align-items:center}
+    .card{width:320px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#071b2a,#08202e);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+
+    /* Template 3 - gradient with icons */
+    .grad{background:linear-gradient(135deg,#7c3aed,#06b6d4);padding:16px;border-radius:18px}
+    .icon-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+    .icon{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+    footer{color:var(--muted);font-size:13px;margin-top:auto}
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>Link-in-Bio — 3 Templates</h1>
+    <div class="small">Fill the fields below. Click the template buttons to preview. Use Export to download the selected template as a standalone HTML file.</div>
+
+    <label>Display Name<input id="name" type="text" value="SamodLinks"></label>
+    <label>Profile Image URL<input id="avatar" type="text" value="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd"></label>
+    <label>Short Bio<textarea id="bio">Creator • Music • Design</textarea></label>
+
+    <label>Links (one per line)<textarea id="links">YouTube — https://youtube.com
+Instagram — https://instagram.com
+Twitter — https://twitter.com
+Portfolio — https://example.com
+Contact — mailto:you@example.com</textarea></label>
+
+    <label>Choose template <select id="templateSelect">
+      <option value="template1">Minimal — Clean</option>
+      <option value="template2">Card — Compact</option>
+      <option value="template3">Gradient — Colorful</option>
+    </select></label>
+
+    <div class="controls">
+      <button class="btn" id="previewBtn">Preview</button>
+      <button class="btn" id="exportBtn">Export Current Template</button>
+      <button class="btn" id="copyBtn">Copy Standalone HTML</button>
+    </div>
+
+    <div class="small">Tip: Replace the avatar URL with your own image or upload it to Imgur/Cloudinary and paste the link here.</div>
+    <footer>Made for you — edit fonts, colors, or links in the sidebar.</footer>
+  </aside>
+
+  <main class="preview">
+    <div class="frame" id="previewArea">
+      <!-- preview injected here -->
+    </div>
+
+    <div class="small">Open the exported file in any browser or upload to Netlify/Vercel/GitHub Pages. Want me to host it? Ask and I can show steps.</div>
+  </main>
+
+  <script>
+    const nameInput = document.getElementById('name')
+    const avatarInput = document.getElementById('avatar')
+    const bioInput = document.getElementById('bio')
+    const linksInput = document.getElementById('links')
+    const templateSelect = document.getElementById('templateSelect')
+    const previewArea = document.getElementById('previewArea')
+    const previewBtn = document.getElementById('previewBtn')
+    const exportBtn = document.getElementById('exportBtn')
+    const copyBtn = document.getElementById('copyBtn')
+
+    function parseLinks(text){
+      return text.split('\n').map(l=>l.trim()).filter(Boolean).map(line=>{
+        const parts = line.split('—').map(p=>p.trim())
+        if(parts.length===1){
+          return {text:parts[0],url:'#'}
+        }
+        return {text:parts[0],url:parts[1]}
+      })
+    }
+
+    function renderTemplate1(data){
+      return `
+      <div style="text-align:center;padding:6px">
+        <img class="avatar" src="${data.avatar}" alt="avatar" onerror="this.src='https://picsum.photos/200'" />
+        <div class="name">${data.name}</div>
+        <div class="bio">${data.bio}</div>
+        <div class="links" style="max-width:340px;margin:12px auto">
+          ${data.links.map(l=>`<a class="linkbtn" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.text}</a>`).join('')}
+        </div>
+      </div>`
+    }
+
+    function renderTemplate2(data){
+      return `
+      <div class="card-wrap">
+        <div class="card">
+          <img class="avatar" src="${data.avatar}" alt="avatar" style="width:86px;height:86px" onerror="this.src='https://picsum.photos/200'" />
+          <div class="name">${data.name}</div>
+          <div class="bio">${data.bio}</div>
+          <div class="links" style="margin-top:10px">
+            ${data.links.map(l=>`<a class="linkbtn" href="${l.url}" target="_blank">${l.text}</a>`).join('')}
+          </div>
+        </div>
+      </div>`
+    }
+
+    function renderTemplate3(data){
+      return `
+      <div class="grad" style="color:#042">
+        <div style="background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.85));padding:10px;border-radius:12px;text-align:center">
+          <img class="avatar" src="${data.avatar}" alt="avatar" style="width:92px;height:92px" onerror="this.src='https://picsum.photos/200'" />
+          <div class="name" style="color:#042">${data.name}</div>
+          <div class="bio" style="color:rgba(4,6,34,0.8)">${data.bio}</div>
+        </div>
+        <div class="icon-row">
+          ${data.links.slice(0,4).map((l,i)=>`<a href="${l.url}" target="_blank" class="icon">${l.text.split(' ')[0].slice(0,2)}</a>`).join('')}
+        </div>
+        <div class="links" style="margin-top:12px">
+          ${data.links.map(l=>`<a class="linkbtn" href="${l.url}" target="_blank">${l.text}</a>`).join('')}
+        </div>
+      </div>`
+    }
+
+    function getData(){
+      return {
+        name: nameInput.value || 'Your Name',
+        avatar: avatarInput.value || 'https://picsum.photos/200',
+        bio: bioInput.value || '',
+        links: parseLinks(linksInput.value)
+      }
+    }
+
+    function renderPreview(){
+      const data = getData()
+      const tpl = templateSelect.value
+      let html = ''
+      if(tpl==='template1') html = renderTemplate1(data)
+      if(tpl==='template2') html = renderTemplate2(data)
+      if(tpl==='template3') html = renderTemplate3(data)
+      previewArea.innerHTML = html
+    }
+
+    previewBtn.addEventListener('click', ()=>renderPreview())
+    // render on load
+    renderPreview()
+
+    function makeStandalone(tplHtml){
+      const css = `/* Embedded styles for exported template (keep as-is or edit) */\n${document.querySelector('style').innerText}`
+      const full = `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>${nameInput.value} — Links</title><style>body{font-family:Inter,system-ui,Segoe UI,Arial;margin:0;background:#0b1220;color:#fff;display:flex;justify-content:center;padding:40px} ${css}</style></head><body>\n<div style=\"max-width:420px;width:100%\">${tplHtml}</div>\n</body>\n</html>`
+      return full
+    }
+
+    function download(filename, text){
+      const a = document.createElement('a')
+      const blob = new Blob([text], {type: 'text/html'})
+      a.href = URL.createObjectURL(blob)
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    }
+
+    exportBtn.addEventListener('click', ()=>{
+      const data = getData()
+      const tpl = templateSelect.value
+      let tplHtml = ''
+      if(tpl==='template1') tplHtml = renderTemplate1(data)
+      if(tpl==='template2') tplHtml = renderTemplate2(data)
+      if(tpl==='template3') tplHtml = renderTemplate3(data)
+      const standalone = makeStandalone(tplHtml)
+      const filename = `${data.name.replace(/[^a-z0-9]/gi,'_').toLowerCase() || 'links'}.html`
+      download(filename, standalone)
+    })
+
+    copyBtn.addEventListener('click', ()=>{
+      const data = getData()
+      const tpl = templateSelect.value
+      let tplHtml = ''
+      if(tpl==='template1') tplHtml = renderTemplate1(data)
+      if(tpl==='template2') tplHtml = renderTemplate2(data)
+      if(tpl==='template3') tplHtml = renderTemplate3(data)
+      const standalone = makeStandalone(tplHtml)
+      navigator.clipboard.writeText(standalone).then(()=>{
+        alert('Full HTML copied to clipboard — paste into a .html file.');
+      }).catch(()=>alert('Could not copy. Use Export to download the file.'))
+    })
+  </script>
+</body>
+</html>
